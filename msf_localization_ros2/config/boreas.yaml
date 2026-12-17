@@ -1,0 +1,37 @@
+# Boreas dataset (https://www.boreas.utias.utoronto.ca, devkit: utiasASRL/pyboreas)
+#
+# Boreas is NOT distributed as ROS bags: the Applanix POS LV GNSS/IMU data is
+# provided as CSV files in the "applanix/" folder of each sequence, and the
+# Voxel51 MCAP repackaging uses Foxglove/JSON schemas (no sensor_msgs/Imu).
+#
+# The topics below are the names this package expects from a converter that
+# writes the Applanix data as sensor_msgs/Imu and sensor_msgs/NavSatFix into a
+# ROS 2 bag. Change them if your converter uses different names.
+/**:
+  ros__parameters:
+
+    # select a Kalman Filter from supported options
+    filter_type: "EKF" # options: LKF, EKF, UKF, ESKF
+
+    # subscribed topics
+    gnss_topic: "/boreas/applanix/gps/fix"
+    imu_topic: "/boreas/applanix/imu"
+
+    # published topics
+    odometry_topic: "/filter/odometry"
+    trajectory_topic: "/filter/trajectory"
+    fused_gnss_topic: "/filter/fix"
+
+    # frames (ROS REP-105)
+    world_frame: "earth"
+    map_frame: "map"
+    body_frame: "base_link"
+
+    # datum: initial Geodetic point (lat, lon, alt)
+    use_datum: false
+    datum: [38.43886389, 27.25458333, 0.0]
+
+    # trajectory saver: writes the estimated poses in TUM format
+    # (timestamp x y z qx qy qz qw) to <output_dir>/<filter_type>_trajectory_<date_time>.txt
+    save_trajectory: false
+    trajectory_output_dir: "" # empty: msf_localization_ros2/output

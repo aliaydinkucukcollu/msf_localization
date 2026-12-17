@@ -1,0 +1,44 @@
+# MSF Localization - ROS 2 Humble
+#
+# Build (pass your UID/GID so saved files are owned by you):
+#   USER_UID=$(id -u) USER_GID=$(id -g) docker compose -f docker/docker-compose.yml build
+#
+# Run (allow X11 for RViz first: xhost +local:):
+#   docker compose -f docker/docker-compose.yml run --rm msf_localization \
+#     ros2 launch msf_localization_ros2 kitti_raw.launch.py
+#
+# Mounted folders:
+#   DATA_DIR (default: <repo>/data)  -> /data   (dataset bags)
+#   <repo>/msf_localization_ros2/output -> saved trajectories
+
+name: msf_localization
+
+services:
+  msf_localization:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    image: msf_localization:humble
+
+    # host networking + shared IPC so DDS discovery works with the host
+    network_mode: host
+    ipc: host
+
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${DATA_DIR:-../data}:/data
+      - ../msf_localization_ros2/output:/ros2_ws/src/msf_localization/msf_localization_ros2/output
+
+    working_dir: /data
+    stdin_open: true
+    tty: true
+    command: bash

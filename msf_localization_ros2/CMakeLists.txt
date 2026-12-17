@@ -24,6 +24,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # ==============================================================================
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
@@ -56,6 +57,11 @@ add_executable(${PROJECT_NAME}
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
+# default trajectory saver output: <package source>/output
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    MSF_LOCALIZATION_ROS2_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
 target_link_libraries(${PROJECT_NAME}
         msf_localization_core
         Eigen3::Eigen
@@ -75,11 +81,6 @@ ament_target_dependencies(${PROJECT_NAME}
 # ==============================================================================
 # Install
 # ==============================================================================
-install(
-  TARGETS ${PROJECT_NAME}
-  DESTINATION lib/${PROJECT_NAME}
-)
-
 install(
   TARGETS ${PROJECT_NAME}
   DESTINATION lib/${PROJECT_NAME}

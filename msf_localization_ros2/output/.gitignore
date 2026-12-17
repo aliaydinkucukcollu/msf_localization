@@ -1,0 +1,3 @@
+# Saved trajectories are run artifacts: keep the folder, ignore its contents.
+*
+!.gitignore

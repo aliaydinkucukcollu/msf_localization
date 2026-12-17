@@ -1,0 +1,42 @@
+# UrbanNav dataset, Hong Kong (https://github.com/IPNL-POLYU/UrbanNavDataset)
+#
+# Topics from the dataset README:
+#   /imu/data          sensor_msgs/Imu        Xsens MTi-10 IMU
+#   /ublox_node/fix    u-blox receiver solution (NavSatFix)
+#
+# NOTE: "/ublox_node/fix" is listed only for the pilot bag
+# UrbanNav-HK-Data20190428. The newer HK sequences (Medium/Deep/Harsh-Urban,
+# Tunnel) provide raw GNSS as RINEX files instead of a fix topic; for those a
+# NavSatFix topic must be generated first (e.g. from an RTKLIB solution).
+# Tokyo sequences provide IMU/GNSS as CSV/RINEX files, not ROS topics.
+#
+# The dataset ships ROS 1 bags; convert them for ROS 2 with:
+#   rosbags-convert --src <sequence>.bag --dst <sequence_ros2>
+/**:
+  ros__parameters:
+
+    # select a Kalman Filter from supported options
+    filter_type: "EKF" # options: LKF, EKF, UKF, ESKF
+
+    # subscribed topics
+    gnss_topic: "/ublox_node/fix"
+    imu_topic: "/imu/data"
+
+    # published topics
+    odometry_topic: "/filter/odometry"
+    trajectory_topic: "/filter/trajectory"
+    fused_gnss_topic: "/filter/fix"
+
+    # frames (ROS REP-105)
+    world_frame: "earth"
+    map_frame: "map"
+    body_frame: "base_link"
+
+    # datum: initial Geodetic point (lat, lon, alt)
+    use_datum: false
+    datum: [38.43886389, 27.25458333, 0.0]
+
+    # trajectory saver: writes the estimated poses in TUM format
+    # (timestamp x y z qx qy qz qw) to <output_dir>/<filter_type>_trajectory_<date_time>.txt
+    save_trajectory: false
+    trajectory_output_dir: "" # empty: msf_localization_ros2/output

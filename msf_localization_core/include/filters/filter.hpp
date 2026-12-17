@@ -22,7 +22,6 @@ public:
   using StateCovarianceMatrix = Eigen::Matrix<double, state_size_, state_size_>;
   using ProcessNoiseCovarianceMatrix = Eigen::Matrix<double, state_size_, state_size_>;
 
-  using StateTransitionFunction = Eigen::Matrix<double, state_size_, state_size_>;
   using StateTransitionJacobian = Eigen::Matrix<double, state_size_, state_size_>;
 
   using MeasurementFunction = Eigen::Matrix<double, measurement_size_, state_size_>;
@@ -44,15 +43,27 @@ public:
    * @brief Performs prediction step for Kalman Filters.
    *
    * @param u IMU measurement.
+   * @param dt time elapsed since the previous prediction [s].
    */
-  virtual void predict(const ControlVector &u) = 0;
+  virtual void predict(const ControlVector &u, double dt) = 0;
 
   /**
-   * @brief Performs update step for Bayes Filters.
+   * @brief Performs update step for Bayes Filters with the filter's default
+   * measurement covariance.
    *
    * @param y GNSS position measurement.
    */
   virtual void update(const MeasurementVector &y) = 0;
+
+  /**
+   * @brief Performs update step for Bayes Filters with a given measurement
+   * covariance (e.g. reported by the GNSS receiver).
+   *
+   * @param y GNSS position measurement.
+   * @param R measurement covariance matrix.
+   */
+  virtual void update(const MeasurementVector &y,
+                      const MeasurementCovarianceMatrix &R) = 0;
 
   /**
    * @brief Returns current state vector.

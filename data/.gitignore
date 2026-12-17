@@ -1,0 +1,4 @@
+# Dataset bags are mounted into the Docker container at /data: keep the
+# folder, ignore its contents.
+*
+!.gitignore

@@ -1,0 +1,17 @@
+# Keep the Docker build context small: sources only.
+.git
+**/build
+**/install
+**/log
+**/.vscode
+**/__pycache__
+
+# documentation images
+docs/images
+
+# datasets and run outputs (mounted as volumes at runtime)
+data
+msf_localization_ros2/output
+*.bag
+*.db3
+*.mcap

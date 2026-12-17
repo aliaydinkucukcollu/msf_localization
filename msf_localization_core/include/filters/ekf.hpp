@@ -15,11 +15,10 @@ public:
   /**
    * @brief Constructor of Extended Kalman Filter.
    *
-   * @param delta_t sampling period
    * @param x0 initial state
    * @param P0 initial covariance matrix
    */
-  explicit ExtendedKalmanFilter(const double& delta_t, const StateVector& x0, const StateCovarianceMatrix& P0);
+  explicit ExtendedKalmanFilter(const StateVector& x0, const StateCovarianceMatrix& P0);
 
 
   /**
@@ -31,15 +30,25 @@ public:
    * @brief Performs prediction step for Extended Kalman Filter.
    *
    * @param u control input
+   * @param dt time elapsed since the previous prediction [s]
    */
-  void predict(const ControlVector &u) override;
+  void predict(const ControlVector &u, double dt) override;
 
   /**
-   * @brief Performs update step for Extended Kalman Filter.
+   * @brief Performs update step with the default measurement covariance.
    *
    * @param y measurement input
    */
   void update(const MeasurementVector &y) override;
+
+  /**
+   * @brief Performs update step with a given measurement covariance.
+   *
+   * @param y measurement input
+   * @param R measurement covariance matrix
+   */
+  void update(const MeasurementVector &y,
+              const MeasurementCovarianceMatrix &R) override;
 
   /**
    * @brief Returns current state vector.
@@ -53,22 +62,16 @@ public:
 
 private:
 
-  /// delta_t
-  const double delta_t_;
-
   /// Current estimated state 9-DoF [x, y, z, roll, pitch, yaw, vx, vy, vz]^T
   StateVector x_;
 
   /// State covariance matrix
   StateCovarianceMatrix P_;
 
-  /// Nonlinear State Transition Function
-  StateTransitionFunction f_;
-
   /// ∂f/∂x
   StateTransitionJacobian F_;
 
-  /// Process noise covariance
+  /// Process noise covariance per second (scaled by dt in predict)
   ProcessNoiseCovarianceMatrix Q_;
 
   /// Kalman Gain
@@ -80,7 +83,7 @@ private:
   /// Measurement Jacobian
   MeasurementJacobian G_;
 
-  /// Measurement covariance matrix
+  /// Default measurement covariance matrix
   MeasurementCovarianceMatrix R_;
 
 };

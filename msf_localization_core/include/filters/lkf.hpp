@@ -8,18 +8,17 @@ namespace msf_localization_core {
  * @brief Kalman Filter (Linear) for state estimation.
  *
  * This class estimates current state using IMU measurements for prediction and
- * GNSS measurements for prediction via assuming the model as linear.
+ * GNSS measurements for update via assuming the model as linear.
  */
 class LinearKalmanFilter final: public Filter {
 public:
   /**
    * @brief Constructor of Linear Kalman Filter.
    *
-   * @param delta_t sampling period
    * @param x0 initial state
    * @param P0 initial covariance matrix
    */
-  explicit LinearKalmanFilter(const double& delta_t, const StateVector& x0, const StateCovarianceMatrix& P0);
+  explicit LinearKalmanFilter(const StateVector& x0, const StateCovarianceMatrix& P0);
 
   /**
    * @brief Destructor.
@@ -30,15 +29,25 @@ public:
    * @brief Performs prediction step for Kalman Filters.
    *
    * @param u IMU measurement 6-DoF [ax, ay, az, wx, wy, wz]^T
+   * @param dt time elapsed since the previous prediction [s]
    */
-  void predict(const ControlVector &u) override;
+  void predict(const ControlVector &u, double dt) override;
 
   /**
-   * @brief Performs update step for Bayes Filters.
+   * @brief Performs update step with the default measurement covariance.
    *
    * @param y GNSS position measurement 3-DoF [px, py, pz]^T
    */
   void update(const MeasurementVector &y) override;
+
+  /**
+   * @brief Performs update step with a given measurement covariance.
+   *
+   * @param y GNSS position measurement 3-DoF [px, py, pz]^T
+   * @param R measurement covariance matrix
+   */
+  void update(const MeasurementVector &y,
+              const MeasurementCovarianceMatrix &R) override;
 
   /**
    * @brief Returns current state vector.
@@ -51,9 +60,6 @@ public:
   StateCovarianceMatrix get_covariance() const override;
 
 private:
-  /// delta_t
-  const double delta_t_;
-
   /// Current estimated state 9-DoF [x, y, z, roll, pitch, yaw, vx, vy, vz]^T
   StateVector x_;
 
@@ -66,7 +72,7 @@ private:
   /// Control matrix
   ControlMatrix B_;
 
-  /// Process noise covariance
+  /// Process noise covariance per second (scaled by dt in predict)
   ProcessNoiseCovarianceMatrix Q_;
 
   /// Kalman Gain
@@ -75,7 +81,7 @@ private:
   /// Measurement matrix
   MeasurementMatrix C_;
 
-  /// Measurement covariance matrix
+  /// Default measurement covariance matrix
   MeasurementCovarianceMatrix R_;
 };
 } // namespace msf_localization_core

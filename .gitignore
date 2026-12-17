@@ -1,0 +1,49 @@
+# colcon / CMake build outputs (in case the package is built in-tree)
+build/
+install/
+log/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+COLCON_IGNORE
+AMENT_IGNORE
+
+# C++ build artifacts
+*.o
+*.obj
+*.so
+*.so.*
+*.a
+*.dylib
+*.out
+*.exe
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# ROS bags and recordings (datasets live in data/, see data/.gitignore)
+*.bag
+*.db3
+*.mcap
+
+# Editors and tooling
+.vscode/
+.idea/
+.cache/
+.clangd/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local environment overrides
+.env
+docker/.env

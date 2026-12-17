@@ -1,0 +1,42 @@
+# FusionPortableV2 dataset (https://fusionportable.github.io/dataset/fusionportable_v2)
+#
+# Topics from the FusionPortableV2 paper (arXiv:2404.08563), sensor table:
+#   /stim300/imu                 sensor_msgs/Imu        STIM300 IMU, 200 Hz
+#   /3dm_ins/imu                 sensor_msgs/Imu        3DM-GQ7 INS IMU, 200 Hz
+#   /3dm_ins/gnss_left/fix       sensor_msgs/NavSatFix  3DM-GQ7 GNSS, 10 Hz
+#   /3dm_ins/gnss_right/fix      sensor_msgs/NavSatFix  3DM-GQ7 GNSS, 10 Hz
+#
+# The dataset ships ROS 1 bags; convert them for ROS 2 with:
+#   rosbags-convert --src <sequence>.bag --dst <sequence_ros2>
+#
+# NOTE: the node removes gravity as (az - 9.81), i.e. it assumes a z-up IMU
+# frame. Check the IMU frame in the calibration files of your sequence; if the
+# STIM300 is not z-up, try "/3dm_ins/imu" instead.
+/**:
+  ros__parameters:
+
+    # select a Kalman Filter from supported options
+    filter_type: "EKF" # options: LKF, EKF, UKF, ESKF
+
+    # subscribed topics
+    gnss_topic: "/ins_3dm/gnss_right/fix"
+    imu_topic: "/stim300/imu/data_raw"
+
+    # published topics
+    odometry_topic: "/filter/odometry"
+    trajectory_topic: "/filter/trajectory"
+    fused_gnss_topic: "/filter/fix"
+
+    # frames (ROS REP-105)
+    world_frame: "earth"
+    map_frame: "map"
+    body_frame: "base_link"
+
+    # datum: initial Geodetic point (lat, lon, alt)
+    use_datum: false
+    datum: [38.43886389, 27.25458333, 0.0]
+
+    # trajectory saver: writes the estimated poses in TUM format
+    # (timestamp x y z qx qy qz qw) to <output_dir>/<filter_type>_trajectory_<date_time>.txt
+    save_trajectory: true
+    trajectory_output_dir: "" # empty: msf_localization_ros2/output

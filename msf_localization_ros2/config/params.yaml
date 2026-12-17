@@ -2,7 +2,7 @@
   ros__parameters:
 
     # select a Kalman Filter from supported options
-    filter_type: "EKF" # options: LKF, EKF
+    filter_type: "EKF" # options: LKF, EKF, UKF, ESKF
 
     # subscribed topics for kitti raw dataset
     gnss_topic: "/kitti/oxts/gps/fix"
@@ -21,3 +21,8 @@
     # datum: initial Geodetic point (lat, lon, alt)
     use_datum: false
     datum: [38.43886389, 27.25458333, 0.0]
+
+    # trajectory saver: writes the estimated poses in TUM format
+    # (timestamp x y z qx qy qz qw) to <output_dir>/<filter_type>_trajectory_<date_time>.txt
+    save_trajectory: false
+    trajectory_output_dir: "" # empty: msf_localization_ros2/output

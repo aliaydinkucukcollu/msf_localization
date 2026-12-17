@@ -1,7 +1,12 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+#include <fstream>
 #include <memory>
 #include <optional>
+#include <string>
+#include <vector>
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/imu.hpp"
@@ -11,6 +16,7 @@
 
 #include "tf2_ros/static_transform_broadcaster.hpp"
 #include "tf2_ros/transform_broadcaster.hpp"
+#include "tf2/LinearMath/Quaternion.hpp"
 
 #include "GeographicLib/Geocentric.hpp"
 #include "GeographicLib/LocalCartesian.hpp"
@@ -18,6 +24,8 @@
 #include "filters/filter.hpp"
 #include "filters/lkf.hpp"
 #include "filters/ekf.hpp"
+#include "filters/ukf.hpp"
+#include "filters/eskf.hpp"
 #include "filters/filter_creator.hpp"
 
 namespace msf_localization {
@@ -65,9 +73,34 @@ private:
   void gnss_callback(const sensor_msgs::msg::NavSatFix::SharedPtr msg);
 
   /**
+   * @brief Sets the ENU origin, publishes earth -> map and creates the filter
+   * at the position of the first GNSS fix.
+   *
+   * @param msg first valid GNSS fix
+   */
+  void initialize(const sensor_msgs::msg::NavSatFix &msg);
+
+  /**
    * @brief Timer for publishers.
    */
   void timer_callback();
+
+  /**
+   * @brief Creates the output directory and opens a new trajectory file
+   * named <filter_type>_trajectory_<YYYYmmdd_HHMMSS>.txt.
+   */
+  void open_trajectory_file();
+
+  /**
+   * @brief Appends the current pose to the trajectory file in TUM format
+   * (timestamp x y z qx qy qz qw). A pose is written only if the filter
+   * processed a new measurement since the last written pose.
+   *
+   * @param state current filter state
+   * @param q current orientation
+   */
+  void save_trajectory_pose(const Filter::StateVector &state,
+                            const tf2::Quaternion &q);
 
   /// Filter type parameter
   std::string filter_type_;
@@ -111,8 +144,32 @@ private:
   /// Origin altitude
   double altitude_;
 
+  /// Trajectory saver is enabled or not
+  bool save_trajectory_;
+
+  /// Directory of the saved trajectory files
+  std::string trajectory_output_dir_;
+
+  /// Trajectory output file (TUM format)
+  std::ofstream trajectory_file_;
+
+  /// Sensor stamp of the last measurement processed by the filter
+  std::optional<rclcpp::Time> last_filter_stamp_;
+
+  /// Sensor stamp [ns] of the last pose written to the trajectory file
+  std::optional<std::int64_t> last_saved_stamp_ns_;
+
+  /// Stamp of the previous IMU message, used to compute dt
+  std::optional<rclcpp::Time> last_imu_stamp_;
+
+  /// Maximum accepted time between IMU messages [s]; larger gaps are skipped
+  static constexpr double max_imu_dt_ = 0.5;
+
   /// Global trajectory
   nav_msgs::msg::Path global_path_;
+
+  /// Maximum number of poses kept in the published trajectory
+  static constexpr std::size_t max_path_size_ = 10000;
 
   /// Static transform publisher for earth to map (earth -> map)
   std::shared_ptr<tf2_ros::StaticTransformBroadcaster> origin_stb_;
@@ -147,7 +204,7 @@ private:
   // initial covariance for bayes filter
   Filter::StateCovarianceMatrix initial_covariance_;
 
-  // Filter object
+  // Filter object (created on the first valid GNSS fix)
   std::unique_ptr<Filter> filter_;
 };
 } // namespace msf_localization

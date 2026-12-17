@@ -1,4 +1,4 @@
-#include "../include/msf_localization_ros2/msf_localization_ros2.hpp"
+#include "msf_localization_ros2/msf_localization_ros2.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include <rclcpp/executors/single_threaded_executor.hpp>
 #include <rclcpp/utilities.hpp>
